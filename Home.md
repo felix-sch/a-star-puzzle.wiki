@@ -5,14 +5,14 @@ The **puzzle** of size `5x5` has `25` fields with different numbers. There is an
 We are going to use the A* (A star) algorithm to find solutions for random puzzle of size `nxn`. This algorithm gets applied in shortest path findings and there exist a lot of good resources which explain the A* algorithm in detail, e.g. [Introduction to A*](http://theory.stanford.edu/~amitp/GameProgramming/AStarComparison.html) (from Dijkstra to A*). 
 
 # Approach
-The implementation must make use of the A* algorithm to determine a solution. This [A* algorithm tutorial](http://heyes-jones.com/astar.php) already describes how to solve an 8 puzzle. We are faced with the challenge to adjust the basic moves and states of the puzzle with our given rules and develop heuristics which are able to deliver solutions even for puzzle of size `5x5` in an acceptable time. For the moment we reduce the problem to a `2x2` puzzle:
+The implementation must make use of the A* algorithm to determine a solution. This [A* algorithm tutorial](http://heyes-jones.com/astar.php) already describes how to solve an 8 puzzle. We are faced with the challenge to adjust the basic moves and states of the puzzle with our given rules and develop heuristics, which are able to deliver solutions even for `5x5` puzzles in an acceptable time. For the moment we reduce the problem to a `2x2` puzzle:
 
 ```
 1 3
 0 4 Last field: 2
 ```
 
-We call a whole puzzle with all numbers at specific positions a state. We are now able to push the free field `2` from any side into the puzzle - in total there are `4` possible moves to transform this puzzle into a new state. The following figure visualizes that moves span a tree of states:
+We call a whole puzzle with all numbers at specific positions a state. We are now able to push the free field `2` from any side into the puzzle - in total there are `4` possible moves to transform this puzzle into a new state. The following figure visualizes that all valid moves span a tree of states:
 
 ```
 Figure
@@ -25,7 +25,7 @@ In general, the implementation has to generate from one state the next `4 ` new 
 3 4 Last field: 0
 ```
 
-Finally, we apply this to a `5x5` puzzle which results in `9` possible moves after a current state. Therefore there is a need of heuristics, which are able give a good prediction to avoid a never ending list of `9^n` unvisited states.
+Finally, we apply this to a `5x5` puzzle which results in `20` possible moves after a current state. Therefore there is a need of heuristics, which are able give a good prediction to avoid a never ending list of `20^n` unvisited states.
 
 # Implementation
 The implementation is realized in Java which is an object-oriented programming language. So we start by creating a **Puzzle class**:
@@ -42,7 +42,7 @@ class AStar {
 }
 ```
 
-`calcShortestPath` takes a start puzzle which is going to be solved. At runtime decisions are made on the basis of the given heuristic, which follows the **interface IHeuristic**:
+`calcShortestPath` takes a start puzzle which is going to be solved. At runtime decisions are made on the basis of the given heuristic, which implements the **interface IHeuristic**:
 
 ```java
 interface IHeuristic {
@@ -98,11 +98,11 @@ function calcShortestPath(puzzle, heuristic):
 
 The algorithm iterates as long as there are still puzzle states in the open list. The open list gets filled with so called **neighbors**. If you push the free field into any row or column, a new state is created. Therefore the new state is a neighbor of the current puzzle. All new neighbors have the current puzzle as parent, because they were created *through* the parent state. 
 
-We calculate for every neighbor the heuristic (+ number of steps to reach the state) and add it to the open list, if it is not already in the closed list. If the neighbor is already in the open list and has a lower heuristic as the existing element, it gets **replaced**.
+We calculate for every neighbor the heuristic and add it to the open list, if it is not already in the closed list. If the neighbor is already in the open list and has a lower heuristic as the existing element, it gets **replaced**.
 
 After adding each iteration the new neighbors to the open list, we sort the open list. Thus we can choose for the next iteration the puzzle state, with the **lowest heuristic**. 
 
-Due to performance improvement the open list is realized with Java's **PriorityQueue**, which guarentees a sorted list based on the sum of the puzzle's heuristic and number of steps after adding an element to the queue:
+Due to performance improvements the open list is realized with Java's **PriorityQueue**, which guarantees a sorted list based on the sum of the puzzle's heuristic and number of steps after adding an element to the queue:
 
 ```java
 private static PriorityQueue<Puzzle> open = new PriorityQueue<Puzzle>(10,
