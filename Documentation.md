@@ -28,11 +28,75 @@ In general, the implementation has to generate from one state the next `4 ` new 
 Finally, we apply this to a `5x5` puzzle which results in `9` possible moves after a current state. Therefore there is a need of heuristics, which are able give a good prediction to avoid a never ending list of `9^n` unvisited states.
 
 # Implementation
-- start with a puzzle class, can be initialized with array or csv file
-- class outline and comments concerning functions
+The implementation is realized in Java which is an object-oriented programming language. So we start by creating a **Puzzle class**:
+
+```
+Figure
+```
+
+The actual A* algorithm is encapsulated in the **AStar class** which basically contains one static method:
+
+```java
+class AStar {
+  public static Puzzle calcShortestPath(Puzzle start, IHeuristic h) { /* ... */ }
+}
+```
+
+`calcShortestPath` takes a start puzzle which is going to be solved. At runtime decisions are made on the basis of the given heuristic, which follows the **interface IHeuristic**:
+
+```java
+interface IHeuristic {
+  public int calcHeuristic(Puzzle p);
+}
+```
+
+A first simple heuristic calculation checks, if every field is at its right position - if not, the puzzle's heuristic is increased by `1`. Since this heuristic might be suitable for puzzles of size `2x2` or `3x3`, we are striving for more efficient heuristics. Those are going to be described in point *Profiling: Basic Heuristics*. The code sample of the simple heuristic:
+
+```java
+class SimpleHeuristic implements IHeuristic {
+  public int calcHeuristic(Puzzle p) {
+    int heuristic = 0;
+
+    for (int i=0; i<p.getSize(); i++) 
+      for (int j=0; i<p.getSize(); j++)
+        if (p.getNumbers()[i][j] != i*p.getSize()+j+1)
+          heuristic++;
+
+    return heuristic;
+  }
+}
+```
+
+For the moment, we are able to create and move puzzles and calculate the heuristic of each puzzle. Now we are going into the details of the core method `Astar.calcShortestPath(Puzzle p, IHeuristic h)`. The high-level pseudo code of the algorithm:
+
+```bash
+function calcShortestPath(puzzle, heuristic):
+  openList = [puzzle]
+
+  while openList.size > 0:
+    current = openList.pullFirst
+    closedList.add(current)
+
+    if current.isSolved()
+      return current
+
+    for neighbor in getNeighbors(current):
+      if closedList.contains(neighbor)
+        continue
+
+      neighbor.heuristic = heuristic.calcHeuristic(neighbor)
+
+      if openList.contains(neighbor)
+        openList.replace(existing, neighbor)
+      else
+        openList.add(neighbor)
+
+    openList.sort()
+
+  return null
+``` 
+
 - algorithm implementation (why priority queues?)
-- first simple heuristic (is field at the right place?)
-- further heuristics and justification
 - final class diagram
 
 # Testing
@@ -47,17 +111,17 @@ A sample unit test for heuristics:
 ```java
 @Test
 public void heuristicsShouldBeCalculatedCorrectly() {
-  Puzzle goal = Puzzle.createGoal(3);
+  Puzzle p = new Puzzle(new int[][] {{9,3,4}, {6,5,0}, {7,2,8}}, 1);
 
-  DistanceHeuristic dh = new DistanceHeuristic();
-  PairHeuristic ph = new PairHeuristic(p.getSize());
-  CombinedHeuristic ch = new CombinedHeuristic(dh, ph);
+  IHeuristc dh = new DistanceHeuristic();
+  IHeuristc ph = new PairHeuristic(p.getSize());
+  IHeuristc ch = new CombinedHeuristic(dh, ph);
 
-  assertEquals("Heuristic of goal state should be 0", 0, dh.calcHeuristic(goal));
-  assertEquals("Heuristic of goal state should be 0", 0, ph.calcHeuristic(goal));
-  assertEquals("Heuristic of goal state should be 0", 0, ch.calcHeuristic(goal));
+  assertEquals("Distance heuristic should be 12", 12, dh.calcHeuristic(p));
+  assertEquals("Pair heuristic should be 12", 12, ph.calcHeuristic(p));
+  assertEquals("Combined heuristic should be 24", 24, ch.calcHeuristic(p));
 
-  // ...
+  // further tests
 }
 ```
 
