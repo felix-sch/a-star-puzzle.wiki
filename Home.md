@@ -50,7 +50,7 @@ interface IHeuristic {
 }
 ```
 
-A first simple heuristic calculation checks, if every field is at its right position - if not, the puzzle's heuristic is increased by `1`. Since this heuristic might be suitable for puzzles of size `2x2` or `3x3`, we are striving for more efficient heuristics. Those are going to be described in point *Profiling: Basic Heuristics*. The code sample of the simple heuristic:
+A first simple heuristic calculation checks, if every field is at its right position - if not, the puzzle's heuristic is increased by `1`. Since this heuristic might be suitable for puzzles of size `2x2` or `3x3`, we are striving for more efficient heuristics. Those are going to be described in point [Profiling: Basic Heuristics](#basic-heuristics). The code sample of the simple heuristic:
 
 ```java
 class SimpleHeuristic implements IHeuristic {
@@ -96,8 +96,29 @@ function calcShortestPath(puzzle, heuristic):
   return null
 ``` 
 
-- algorithm implementation (why priority queues?)
-- final class diagram
+The algorithm iterates as long as there are still puzzle states in the open list. The open list gets filled with so called **neighbors**. If you push the free field into any row or column, a new state is created. Therefore the new state is a neighbor of the current puzzle. All new neighbors have the current puzzle as parent, because they were created *through* the parent state. 
+
+We calculate for every neighbor the heuristic (+ number of steps to reach the state) and add it to the open list, if it is not already in the closed list. If the neighbor is already in the open list and has a lower heuristic as the existing element, it gets **replaced**.
+
+After adding each iteration the new neighbors to the open list, we sort the open list. Thus we can choose for the next iteration the puzzle state, with the **lowest heuristic**. 
+
+Due to performance improvement the open list is realized with Java's **PriorityQueue**, which guarentees a sorted list based on the sum of the puzzle's heuristic and number of steps after adding an element to the queue:
+
+```java
+private static PriorityQueue<Puzzle> open = new PriorityQueue<Puzzle>(10,
+  new Comparator<Puzzle>() {
+    @Override
+    public int compare(Puzzle p1, Puzzle p2) {
+      return p1.getSteps() + p1.getHeuristic() - (p2.getSteps() + p2.getHeuristic());
+    }
+  });
+```
+
+The final class diagram is visualized in the following figure:
+
+```
+Figure
+```
 
 # Testing
 The class `AStarTest` under `/test/AStarTest.java` uses the popular framework **JUnit** to ensure the following features:
