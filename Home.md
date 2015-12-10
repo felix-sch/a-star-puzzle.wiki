@@ -14,9 +14,7 @@ The implementation must make use of the A* algorithm to determine a solution. Th
 
 We call a whole puzzle with all numbers at specific positions a state. We are now able to push the free field `2` from any side into the puzzle - in total there are `4` possible moves to transform this puzzle into a new state. The following figure visualizes that all valid moves span a tree of states:
 
-```
-Figure
-```
+![Tree of puzzle states](http://i.imgur.com/ZGUYhbA.png)
 
 In general, the implementation has to generate from one state the next `4 ` new states which are possible by valid moves. New states are collected in a sorted list depending on the heuristic of each state. The heuristic indicates how well a puzzle state is already solved. The algorithm can choose the best next state and continues this process, until the current state equals the goal state:
 
@@ -30,8 +28,24 @@ Finally, we apply this to a `5x5` puzzle which results in `20` possible moves af
 # Implementation
 The implementation is realized in Java which is an object-oriented programming language. So we start by creating a **Puzzle class**:
 
-```
-Figure
+```java
+class Puzzle {
+  private int[][] numbers;
+  private int lastNum, steps, heuristic, size;
+  private Puzzle parent;
+
+  public Puzzle(int[][] numbers, int lastNum);
+  public Puzzle(int[][] numbers, int lastNum, Puzzle parent);
+  public static Puzzle createGoal(int size);
+  public static Puzzle fromFile(File file);
+  // getters and setters ...
+  public boolean isSolved();
+  public Puzzle shiftLeft(int row);
+  public Puzzle shiftRight(int row);
+  public Puzzle shiftUp(int col);
+  public Puzzle shiftDown(int col);
+  private int[][] copyArray(int[][] array);
+}
 ```
 
 The actual A* algorithm is encapsulated in the **AStar class** which basically contains one static method:
@@ -116,9 +130,7 @@ private static PriorityQueue<Puzzle> open = new PriorityQueue<Puzzle>(10,
 
 The final class diagram is visualized in the following figure:
 
-```
-Figure
-```
+![Class diagram](http://i.imgur.com/6LXt5NX.png)
 
 # Testing
 The class `AStarTest` under `/test/AStarTest.java` uses the popular framework **JUnit** to ensure the following features:
